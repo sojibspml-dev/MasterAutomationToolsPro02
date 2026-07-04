@@ -1,0 +1,228 @@
+/* Dark Modern Theme for Master Automation Tools PRO */
+
+/* Global Styles */
+* {
+    font-family: "Segoe UI", "Segoe UI Symbol", sans-serif;
+}
+
+/* Main Window */
+QMainWindow {
+    background-color: #1e1e2e;
+}
+
+/* Sidebar */
+#Sidebar {
+    background-color: #181825;
+    border-right: 1px solid #313244;
+}
+
+#Sidebar QPushButton {
+    background-color: transparent;
+    color: #cdd6f4;
+    border: none;
+    padding: 12px 20px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+    margin: 4px 10px;
+}
+
+#Sidebar QPushButton:hover {
+    background-color: #313244;
+}
+
+#Sidebar QPushButton:pressed {
+    background-color: #45475a;
+}
+
+#Sidebar QPushButton:checked {
+    background-color: #74c7ec;
+    color: #1e1e2e;
+    font-weight: 700;
+}
+
+#Sidebar QLabel {
+    color: #74c7ec;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 20px;
+}
+
+/* Header */
+#Header {
+    background-color: #181825;
+    border-bottom: 1px solid #313244;
+}
+
+#HeaderLogoPlaceholder {
+    background-color: #313244;
+    border: 2px solid #45475a;
+    border-radius: 8px;
+    color: #74c7ec;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+#HeaderSearch {
+    background-color: #313244;
+    border: 1px solid #45475a;
+    border-radius: 8px;
+    padding: 10px 16px;
+    color: #cdd6f4;
+    font-size: 14px;
+}
+
+#HeaderSearch:focus {
+    border: 1px solid #74c7ec;
+}
+
+#HeaderButton {
+    background-color: #313244;
+    border: none;
+    border-radius: 8px;
+    padding: 8px;
+    color: #cdd6f4;
+}
+
+#HeaderButton:hover {
+    background-color: #45475a;
+}
+
+#HeaderButton:pressed {
+    background-color: #585b70;
+}
+
+/* Profile Card */
+#ProfileCard {
+    background-color: rgba(49, 50, 68, 0.85);
+    border-radius: 12px;
+    border: 1px solid rgba(69, 71, 90, 0.5);
+}
+
+#ProfilePhoto {
+    border-radius: 50%;
+}
+
+/* Footer */
+#Footer {
+    background-color: #181825;
+    border-top: 1px solid #313244;
+}
+
+#FooterText {
+    color: #6c7086;
+    font-size: 12px;
+}
+
+#FooterHighlight {
+    color: #74c7ec;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+#FooterStatus {
+    color: #a6e3a1;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Cards */
+#Card {
+    background-color: #313244;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+#Card QLabel#Title {
+    color: #cdd6f4;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+#Card QLabel#Subtitle {
+    color: #a6adc8;
+    font-size: 14px;
+}
+
+#Card QLabel#Value {
+    color: #74c7ec;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+/* Dashboard */
+#Dashboard QScrollArea {
+    border: none;
+    background-color: transparent;
+}
+
+#Dashboard QWidget#ScrollAreaWidgetContents {
+    background-color: transparent;
+}
+
+/* General Widgets */
+QLabel {
+    color: #cdd6f4;
+}
+
+QPushButton {
+    background-color: #74c7ec;
+    color: #1e1e2e;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+QPushButton:hover {
+    background-color: #89dceb;
+}
+
+QPushButton:pressed {
+    background-color: #58a8c7;
+}
+
+QListWidget {
+    background-color: #313244;
+    border: 1px solid #45475a;
+    border-radius: 8px;
+    color: #cdd6f4;
+    font-size: 14px;
+}
+
+QListWidget::item {
+    padding: 8px;
+    border-radius: 4px;
+}
+
+QListWidget::item:hover {
+    background-color: #45475a;
+}
+
+QListWidget::item:selected {
+    background-color: #74c7ec;
+    color: #1e1e2e;
+}
+
+QTextEdit {
+    background-color: #313244;
+    border: 1px solid #45475a;
+    border-radius: 8px;
+    color: #cdd6f4;
+    font-size: 14px;
+    padding: 10px;
+}
+
+QProgressBar {
+    border: 1px solid #45475a;
+    border-radius: 4px;
+    text-align: center;
+    background-color: #313244;
+}
+
+QProgressBar::chunk {
+    background-color: #74c7ec;
+    border-radius: 3px;
+}
