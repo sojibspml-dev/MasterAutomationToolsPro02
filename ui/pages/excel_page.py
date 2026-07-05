@@ -14,7 +14,7 @@ class ExcelWorker(QThread):
     progress_signal = Signal(int)
     status_signal = Signal(str)
     finished_signal = Signal(bool, str)
-    stats_signal = Signal(int, int, int, int)  # total, processed, success, failed
+    stats_signal = Signal(int, int, int, int)
     
     def __init__(self, tool_name, input_folder, output_folder, params):
         super().__init__()
@@ -29,7 +29,6 @@ class ExcelWorker(QThread):
             self.log_signal.emit(f"Input folder: {self.input_folder}")
             self.log_signal.emit(f"Output folder: {self.output_folder}")
             
-            # Import tool module
             from modules.excel import delete_columns
             from modules.excel import rename_sheet
             from modules.excel import copy_sheet
@@ -37,6 +36,7 @@ class ExcelWorker(QThread):
             from modules.excel import auto_column_width
             from modules.excel import merge_files
             from modules.excel import merge_worksheets
+            from modules.excel import excel_to_pdf
             
             tools = {
                 "Delete Columns": delete_columns,
@@ -45,10 +45,10 @@ class ExcelWorker(QThread):
                 "Remove Duplicate Rows": remove_duplicates,
                 "Auto Column Width": auto_column_width,
                 "Merge Multiple Files": merge_files,
-                "Merge Worksheets": merge_worksheets
+                "Merge Worksheets": merge_worksheets,
+                "Excel to PDF": excel_to_pdf
             }
             
-            # Get all Excel files from input folder
             if not os.path.exists(self.input_folder):
                 self.log_signal.emit(f"Error: Input folder does not exist: {self.input_folder}")
                 self.finished_signal.emit(False, "Input folder not found")
@@ -111,12 +111,10 @@ class ExcelPage(QWidget):
         self.selected_tool = None
         self.worker = None
         
-        # Main layout
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(30, 30, 30, 30)
         main_layout.setSpacing(25)
         
-        # Header
         header_label = QLabel("Excel Automation")
         header_label.setStyleSheet("""
             font-size: 28px;
@@ -126,16 +124,13 @@ class ExcelPage(QWidget):
         """)
         main_layout.addWidget(header_label)
         
-        # Content layout (split into left and right)
         content_layout = QHBoxLayout()
         content_layout.setSpacing(30)
         
-        # Left panel - Tools and Parameters
         left_panel = QWidget()
         left_layout = QVBoxLayout(left_panel)
         left_layout.setSpacing(20)
         
-        # Tool Search
         search_group = QGroupBox()
         search_group.setStyleSheet("""
             QGroupBox {
@@ -174,7 +169,6 @@ class ExcelPage(QWidget):
         
         left_layout.addWidget(search_group)
         
-        # Tool Categories
         tools_group = QGroupBox("Tools")
         tools_group.setStyleSheet("""
             QGroupBox {
@@ -196,10 +190,8 @@ class ExcelPage(QWidget):
         tools_layout = QVBoxLayout(tools_group)
         tools_layout.setSpacing(8)
         
-        # Tool buttons organized by category
         self.tool_buttons = {}
         
-        # Sheet Operations Category
         cat_label = QLabel("Sheet Operations")
         cat_label.setStyleSheet("""
             font-size: 13px;
@@ -215,7 +207,6 @@ class ExcelPage(QWidget):
             self.tool_buttons[tool] = btn
             tools_layout.addWidget(btn)
         
-        # File Operations Category
         cat_label_file = QLabel("File Operations")
         cat_label_file.setStyleSheet("""
             font-size: 13px;
@@ -231,7 +222,6 @@ class ExcelPage(QWidget):
             self.tool_buttons[tool] = btn
             tools_layout.addWidget(btn)
         
-        # Data Operations Category
         cat_label2 = QLabel("Data Operations")
         cat_label2.setStyleSheet("""
             font-size: 13px;
@@ -247,7 +237,6 @@ class ExcelPage(QWidget):
             self.tool_buttons[tool] = btn
             tools_layout.addWidget(btn)
         
-        # Formatting Category
         cat_label3 = QLabel("Formatting")
         cat_label3.setStyleSheet("""
             font-size: 13px;
@@ -263,9 +252,23 @@ class ExcelPage(QWidget):
             self.tool_buttons[tool] = btn
             tools_layout.addWidget(btn)
         
+        cat_label4 = QLabel("Conversion")
+        cat_label4.setStyleSheet("""
+            font-size: 13px;
+            font-weight: 600;
+            color: #89b4fa;
+            padding: 12px 0 4px 0;
+        """)
+        tools_layout.addWidget(cat_label4)
+        
+        conv_tools = ["Excel to PDF"]
+        for tool in conv_tools:
+            btn = self.create_tool_button(tool)
+            self.tool_buttons[tool] = btn
+            tools_layout.addWidget(btn)
+        
         left_layout.addWidget(tools_group)
         
-        # Tool Parameters (only shown when tool selected)
         self.params_group = QGroupBox("Tool Parameters")
         self.params_group.setStyleSheet("""
             QGroupBox {
@@ -292,12 +295,10 @@ class ExcelPage(QWidget):
         left_layout.addWidget(self.params_group)
         left_layout.addStretch()
         
-        # Right panel - Folders and Progress
         right_panel = QWidget()
         right_layout = QVBoxLayout(right_panel)
         right_layout.setSpacing(20)
         
-        # Folder Selection
         folder_group = QGroupBox("Folders")
         folder_group.setStyleSheet("""
             QGroupBox {
@@ -319,7 +320,6 @@ class ExcelPage(QWidget):
         folder_layout = QVBoxLayout(folder_group)
         folder_layout.setSpacing(15)
         
-        # Input Folder
         input_label = QLabel("Input Folder")
         input_label.setStyleSheet("""
             font-size: 13px;
@@ -366,7 +366,6 @@ class ExcelPage(QWidget):
         
         folder_layout.addLayout(input_folder_layout)
         
-        # Output Folder
         output_label = QLabel("Output Folder")
         output_label.setStyleSheet("""
             font-size: 13px;
@@ -415,7 +414,6 @@ class ExcelPage(QWidget):
         
         right_layout.addWidget(folder_group)
         
-        # Execute Button
         self.execute_btn = QPushButton("Execute Tool")
         self.execute_btn.setEnabled(False)
         self.execute_btn.setStyleSheet("""
@@ -439,7 +437,6 @@ class ExcelPage(QWidget):
         self.execute_btn.clicked.connect(self.execute_tool)
         right_layout.addWidget(self.execute_btn)
         
-        # Progress Stats
         progress_group = QGroupBox("Progress")
         progress_group.setStyleSheet("""
             QGroupBox {
@@ -461,7 +458,6 @@ class ExcelPage(QWidget):
         progress_layout = QGridLayout(progress_group)
         progress_layout.setSpacing(15)
         
-        # Stats cards
         self.total_label = self.create_stat_card("Total Files", "0")
         self.processed_label = self.create_stat_card("Processed", "0")
         self.success_label = self.create_stat_card("Success", "0")
@@ -474,7 +470,6 @@ class ExcelPage(QWidget):
         
         right_layout.addWidget(progress_group)
         
-        # Progress Bar
         self.progress_bar = QProgressBar()
         self.progress_bar.setValue(0)
         self.progress_bar.setStyleSheet("""
@@ -495,7 +490,6 @@ class ExcelPage(QWidget):
         """)
         right_layout.addWidget(self.progress_bar)
         
-        # Status
         self.status_label = QLabel("Ready")
         self.status_label.setStyleSheet("""
             font-size: 14px;
@@ -505,7 +499,6 @@ class ExcelPage(QWidget):
         self.status_label.setAlignment(Qt.AlignCenter)
         right_layout.addWidget(self.status_label)
         
-        # Log Panel
         log_group = QGroupBox("Live Log")
         log_group.setStyleSheet("""
             QGroupBox {
@@ -544,7 +537,6 @@ class ExcelPage(QWidget):
         
         right_layout.addWidget(log_group)
         
-        # Add panels to content layout
         content_layout.addWidget(left_panel, 1)
         content_layout.addWidget(right_panel, 1)
         
@@ -620,29 +612,24 @@ class ExcelPage(QWidget):
                 btn.hide()
     
     def on_tool_clicked(self, tool_name, btn):
-        # Uncheck all other buttons
         for other_btn in self.tool_buttons.values():
             if other_btn != btn:
                 other_btn.setChecked(False)
         
-        # Check if this button was just unchecked
         if not btn.isChecked():
             self.selected_tool = None
             self.params_group.hide()
             self.execute_btn.setEnabled(False)
             return
         
-        # Select this tool
         self.selected_tool = tool_name
         self.show_tool_parameters(tool_name)
         self.params_group.show()
         
-        # Enable execute if folders are selected
         if self.input_folder_edit.text() and self.output_folder_edit.text():
             self.execute_btn.setEnabled(True)
     
     def show_tool_parameters(self, tool_name):
-        # Clear previous parameters
         for i in reversed(range(self.params_layout.count())):
             widget = self.params_layout.itemAt(i).widget()
             if widget:
@@ -662,6 +649,10 @@ class ExcelPage(QWidget):
             self.create_merge_files_params()
         elif tool_name == "Merge Worksheets":
             self.create_merge_worksheets_params()
+        elif tool_name == "Excel to PDF":
+            info_label = QLabel("Converts all Excel files to PDF with formatting preserved.")
+            info_label.setStyleSheet("color: #a6adc8; font-size: 13px;")
+            self.params_layout.addWidget(info_label)
     
     def create_delete_columns_params(self):
         form = QFormLayout()
@@ -990,7 +981,6 @@ class ExcelPage(QWidget):
             self.log_text.append("Error: Please select a tool!")
             return
         
-        # Check if worker is already running
         if self.worker is not None and self.worker.isRunning():
             self.log_text.append("Error: A task is already running. Please wait for it to complete.")
             return
@@ -1000,7 +990,6 @@ class ExcelPage(QWidget):
         self.log_text.clear()
         self.progress_bar.setValue(0)
         
-        # Reset stats
         self.update_stat_card(self.total_label, "0")
         self.update_stat_card(self.processed_label, "0")
         self.update_stat_card(self.success_label, "0")
@@ -1035,7 +1024,6 @@ class ExcelPage(QWidget):
         else:
             self.log_text.append(f"\n❌ {message}")
         
-        # Clean up worker
         if self.worker is not None:
             self.worker.deleteLater()
             self.worker = None
